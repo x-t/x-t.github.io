@@ -18,6 +18,9 @@ const EnvCorsList = "CORS_ENDPOINTS"
 // EnvPort Where gin listens
 const EnvPort = "PORT"
 
+// EnvGuestbookEnabled Enable or disable guestbook endpoints. Defaults to true.
+const EnvGuestbookEnabled = "GUESTBOOK_ENABLED"
+
 // EnvTurnstileSecret https://www.cloudflare.com/en-gb/products/turnstile/
 const EnvTurnstileSecret = "TURNSTILE_SECRET"
 

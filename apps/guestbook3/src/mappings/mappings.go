@@ -10,6 +10,7 @@ package mappings
 
 import (
 	"os"
+	"strconv"
 	"x-t/guestbook3/src/controllers"
 	controller_admin "x-t/guestbook3/src/controllers/admin"
 	"x-t/guestbook3/src/controllers/fetcher"
@@ -38,31 +39,43 @@ func CreateUrlMappings() {
 	Router.GET("/_healthz", controllers.Healthz)
 	Router.HEAD("/_healthz", controllers.Healthz)
 
+	guestbookEnabled := true
+	if env := os.Getenv(settings.EnvGuestbookEnabled); env != "" {
+		parsed, err := strconv.ParseBool(env)
+		if err == nil {
+			guestbookEnabled = parsed
+		}
+	}
+
 	api := Router.Group("/api")
 	{
-		api.POST("/post", post.Post)
+		if guestbookEnabled {
+			api.POST("/post", post.Post)
+			api.GET("/guestbook_posts", fetcher.GetPostsHyper)
+		}
 		api.POST("/email_verify", mailguard.EmailVerify)
-		api.GET("/guestbook_posts", fetcher.GetPostsHyper)
 	}
 
-	authStore := cookie.NewStore(secret)
-	authStore.Options(sessions.Options{MaxAge: 1800})
+	if guestbookEnabled {
+		authStore := cookie.NewStore(secret)
+		authStore.Options(sessions.Options{MaxAge: 1800})
 
-	admin := Router.Group("/admin")
-	admin.Use(sessions.Sessions("rootsession", authStore))
-	{
-		admin.GET("/", controller_admin.Index)
-		admin.POST("/login_req", controller_admin.Login)
-	}
+		admin := Router.Group("/admin")
+		admin.Use(sessions.Sessions("rootsession", authStore))
+		{
+			admin.GET("/", controller_admin.Index)
+			admin.POST("/login_req", controller_admin.Login)
+		}
 
-	adminAuthenticated := Router.Group("/admin")
-	adminAuthenticated.Use(sessions.Sessions("rootsession", authStore))
-	adminAuthenticated.Use(providers.AuthRequired)
-	{
-		adminAuthenticated.GET("/panel", controller_admin.Panel)
-		adminAuthenticated.GET("/edit/:id", controller_admin.Edit)
-		adminAuthenticated.POST("/update/:id", controller_admin.Update)
-		adminAuthenticated.DELETE("/delete/:id", controller_admin.Delete)
-		adminAuthenticated.GET("/logout", controller_admin.Logout)
+		adminAuthenticated := Router.Group("/admin")
+		adminAuthenticated.Use(sessions.Sessions("rootsession", authStore))
+		adminAuthenticated.Use(providers.AuthRequired)
+		{
+			adminAuthenticated.GET("/panel", controller_admin.Panel)
+			adminAuthenticated.GET("/edit/:id", controller_admin.Edit)
+			adminAuthenticated.POST("/update/:id", controller_admin.Update)
+			adminAuthenticated.DELETE("/delete/:id", controller_admin.Delete)
+			adminAuthenticated.GET("/logout", controller_admin.Logout)
+		}
 	}
 }
