@@ -1,0 +1,135 @@
+# x-t.github.io (c) 2023
+# This work is licensed under the Creative Commons 
+# Attribution-NonCommercial-ShareAlike 4.0 International 
+# License. To view a copy of this license, visit 
+# http://creativecommons.org/licenses/by-nc-sa/4.0/ or 
+# send a letter to Creative Commons, PO Box 1866, 
+# Mountain View, CA 94042, USA.
+
+name: Publish frontend mirrors
+
+# zxyz.me itself is served by crate straight from apps/web/root on main.
+# This workflow keeps the mirrors in step: GitHub Pages (through the gh-pages
+# branch, which the push mirror carries to GitHub), Neocities and Nekoweb.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/web/**"
+      - ".forgejo/workflows/web.yml"
+  workflow_dispatch:
+
+jobs:
+  gh-pages:
+    name: Update gh-pages branch
+    runs-on: docker
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Commit apps/web/root to gh-pages
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git clone -q --depth 1 --branch gh-pages \
+            "https://actions:${TOKEN}@git.zxyz.me/${GITHUB_REPOSITORY}.git" /tmp/gh-pages
+          find /tmp/gh-pages -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a apps/web/root/. /tmp/gh-pages/
+          # Lets GitHub Pages publish the branch as-is, without a Jekyll
+          # build (which would need GitHub Actions enabled over there).
+          touch /tmp/gh-pages/.nojekyll
+          cd /tmp/gh-pages
+          git add -A
+          if git diff --cached --quiet; then
+            echo "gh-pages is already up to date"
+            exit 0
+          fi
+          git -c user.name="Forgejo Actions" -c user.email="actions@git.zxyz.me" \
+            commit -q -m "Deploying to gh-pages from ${GITHUB_SHA}"
+          git push -q origin gh-pages
+
+  neocities:
+    name: Mirror to Neocities
+    runs-on: docker
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare site
+        run: |
+          cp -a apps/web/root _site
+          mv _site/404.html _site/not_found.html
+
+      - name: Mirror to Neocities
+        uses: https://github.com/bcomnes/deploy-to-neocities@v2
+        with:
+          api_token: ${{ secrets.NEOCITIES_API_KEY }}
+          cleanup: true
+          dist_dir: _site
+
+  nekoweb:
+    name: Mirror to Nekoweb
+    runs-on: docker
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare site
+        run: |
+          cp -a apps/web/root /tmp/site
+          cp /tmp/site/404.html /tmp/site/not_found.html
+          cd /tmp/site
+          python3 -m zipfile -c /tmp/site.zip *
+
+      # Nekoweb keeps each site in a folder named after its domain, so the
+      # zip is uploaded as a "big file" and extracted into that folder.
+      # See https://nekoweb.org/api
+      - name: Mirror to Nekoweb
+        env:
+          NEKOWEB_API_KEY: ${{ secrets.NEKOWEB_API_KEY }}
+          SITE_DIR: /zxyz.nekoweb.org
+        run: |
+          api=https://nekoweb.org/api
+          list() {
+            curl -fsS -H "Authorization: $NEKOWEB_API_KEY" "$api/files/readfolder?pathname=$1" \
+              | python3 -c 'import json,sys; print(" ".join(sorted(f["name"] + ("/" if f["dir"] else "") for f in json.load(sys.stdin))))'
+          }
+
+          id=$(curl -fsS -H "Authorization: $NEKOWEB_API_KEY" "$api/files/big/create" \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+          curl -fsS -H "Authorization: $NEKOWEB_API_KEY" \
+            -F "id=$id" -F "file=@/tmp/site.zip" "$api/files/big/append"
+          echo
+          curl -fsS -H "Authorization: $NEKOWEB_API_KEY" \
+            -X POST -d "path=$SITE_DIR" "$api/files/import/$id"
+          echo
+
+          # Importing never deletes, so remove whatever is no longer part
+          # of the site.
+          python3 - <<'PY'
+          import json, os, urllib.parse, urllib.request
+
+          api = "https://nekoweb.org/api"
+          site = os.environ["SITE_DIR"]
+          headers = {"Authorization": os.environ["NEKOWEB_API_KEY"], "User-Agent": "curl/8"}
+
+          def call(path, data=None):
+              body = urllib.parse.urlencode(data).encode() if data else None
+              with urllib.request.urlopen(urllib.request.Request(api + path, body, headers)) as r:
+                  return r.read()
+
+          def prune(rel):
+              listing = call("/files/readfolder?pathname=" + urllib.parse.quote(site + rel))
+              for entry in json.loads(listing):
+                  path = rel + "/" + entry["name"]
+                  if not os.path.lexists("/tmp/site" + path):
+                      print("removing stale", path)
+                      call("/files/delete", {"pathname": site + path})
+                  elif entry["dir"]:
+                      prune(path)
+
+          prune("")
+          PY
+
+          echo "Site folder after: $(list "$SITE_DIR")"
