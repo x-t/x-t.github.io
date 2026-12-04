@@ -45,12 +45,6 @@
    }
    </STYLE>
    <X-SAS-WINDOW TOP=54 BOTTOM=601 LEFT=29 RIGHT=559 />
-   <script
-      src="https://js.sentry-cdn.com/792ad45f5f6aecfc71f4af227c8969e9.min.js"
-      crossorigin="anonymous"
-   ></script>
-   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-   <script src="/js/thirdparty/htmx.min.js"></script>
 </HEAD>
 <BODY BGCOLOR="#FFFFCA" BACKGROUND="/img/chillibk.gif">
 <P id="W"><TABLE BORDER=0 WIDTH="80%" role="presentation">
@@ -65,42 +59,118 @@
 </nav>
 <main>
          <noscript>
-            <p>to prevent spam, you need to pass a cloudflare turnstile</p>
-            <p>captcha, so if you want to message me - <a href="https://www.enable-javascript.com/">
+            <p>to keep robots out, my address is put together with javascript,</p>
+            <p>so if you want to message me - <a href="https://www.enable-javascript.com/">
             enable javascript</a>.</p>
          </noscript>
 
          <H1>my email</H1>
          <DIV ID="emailContainer">
-            <form id="emailForm"
-                  hx-post="https://old-flower-8394.fly.dev/api/email_verify"
-                  hx-swap="outerHTML"
-                  hx-encoding="application/x-www-form-urlencoded">
-               <p>robot mail isn't welcome :p</p>
-
-               <div id="cf-turnstile"
-                    class="cf-turnstile"
-                    data-sitekey="0x4AAAAAAAH1ipwjiMl11wmy"
-                    data-callback="captchaWrapper"></div>
-               <button style="display: none" type="submit" id="submitEmailForm">you should not be seeing this!</button>
-            </form>
+            <p>robot mail isn't welcome :p</p>
+            <button type="button" onclick="showEmail()">show address</button>
          </DIV>
 </main>
 <footer>
-         <P>(c) zxyz. <SPAN ID="FSP">copy it <SPAN ID="FSPP">Icons & cursor licensed under the MIT license, by <A HREF="https://www.haiku-os.org/" TARGET="_blank">Haiku</A>.<BR/><A HREF="https://github.com/x-t/x-t.github.io">Source <span class="arrow_sm" aria-hidden="true">~></span></A></SPAN></SPAN>. i won't be mad.</P>
+         <P>(c) zxyz. <SPAN ID="FSP">copy it <SPAN ID="FSPP">Icons & cursor licensed under the MIT license, by <A HREF="https://www.haiku-os.org/" TARGET="_blank">Haiku</A>.<BR/><A HREF="https://git.zxyz.me/zed/website">Source <span class="arrow_sm" aria-hidden="true">~></span></A></SPAN></SPAN>. i won't be mad.</P>
 </footer>
       </TD></TR>
 </TABLE></P>
 
 <script>
-function captchaWrapper(token) {
-   document.getElementById("submitEmailForm").click();
+// The address and key are kept scrambled and only put together on request,
+// so they never sit in the page for scrapers to pick up.
+function unscramble(data) {
+   var raw = atob(data), out = '';
+   for (var i = 0; i < raw.length; i++) {
+      out += String.fromCharCode(raw.charCodeAt(i) ^ 42);
+   }
+   return out;
+}
+
+function showEmail() {
+   var mail = [79,71,4,71,90,106,94,66,89,75,78,82].map(function (c) {
+      return String.fromCharCode(c ^ 42);
+   }).reverse().join('');
+   var key = unscramble([
+      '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'
+   ].join(''));
+
+   var box = document.createElement('div');
+   box.style.textAlign = 'center';
+   box.innerHTML =
+      '<h3>address: <a></a></h3>' +
+      '<p>non-protonmail users: if possible, please encrypt your message using my public key found below.</p>' +
+      '<br/>' +
+      '<button type="button" onclick="downloadKey()">download pgp key</button>' +
+      '<pre style="font-size: xx-small" id="pgpKey"></pre>';
+   var link = box.querySelector('a');
+   link.href = 'mailto:' + mail;
+   link.textContent = mail;
+   box.querySelector('#pgpKey').textContent = key;
+
+   var container = document.getElementById('emailContainer');
+   container.innerHTML = '';
+   container.appendChild(box);
 }
 
 function downloadKey() {
    let el = document.createElement('a');
    el.setAttribute('href', 'data:text/plain;charset=utf-8,'
-         + encodeURIComponent(document.getElementById('pgpKey').innerText));
+         + encodeURIComponent(document.getElementById('pgpKey').textContent));
    el.setAttribute('download', 'publickey.asc');
    el.style.display = 'none';
    document.body.appendChild(el);
@@ -108,6 +178,5 @@ function downloadKey() {
    document.body.removeChild(el);
 }
 </script>
-<script src="/js/htmx_error.js" defer></script>
 </BODY>
 </HTML>
