@@ -31,6 +31,4 @@ third party go libraries are used in [guestbook3](apps/guestbook3). see [go.mod]
 
 [bootstrap 1.4.0](https://getbootstrap.com/1.4.0) is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
 
-[sentry](https://sentry.io/) is used for error tracking, the sdk for javascript is licensed under [MIT](https://github.com/getsentry/sentry-javascript/blob/develop/LICENSE). for the go sdk, see above for go libraries.
-
-[cloudflare](https://www.cloudflare.com/) apis are used - [turnstile](https://developers.cloudflare.com/turnstile/) and [analytics](https://developers.cloudflare.com/analytics/). i couldn't really find a license, public use is allowed, subject to copyright (c) [Cloudflare Inc.](https://www.cloudflare.com/about-overview/)
+[sentry](https://sentry.io/) is used for error tracking in guestbook3. for the go sdk, see above for go libraries.
