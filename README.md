@@ -2,7 +2,7 @@
 
 my personal site. it's cool. trust me.
 
-designed with [Claris Home Page 2.0](https://www.macintoshrepository.org/932-claris-home-page-2-0), uses [htmx](https://htmx.org/).
+designed with [Claris Home Page 2.0](https://www.macintoshrepository.org/932-claris-home-page-2-0).
 
 all parts of the site are preferred to be in-house. functionality of the site should be contained inside, without linking back to another domain/host.
 
@@ -20,8 +20,6 @@ site content and code licensed under [CC-BY-NC-SA 4.0](LICENSE).
 these assets are copyright of their respective owners and are not covered under the CC-BY-NC-SA 4.0 license of this project.
 
 icons, cursor are from haiku under the [MIT license](https://github.com/haiku/haiku/blob/master/License.md).
-
-htmx is licensed under [BSD-2-Clause](https://github.com/bigskysoftware/htmx/blob/master/LICENSE)
 
 the [apple garamond](https://en.wikipedia.org/wiki/Typography_of_Apple_Inc.#Apple_Garamond) font is copyright (c) of [Apple Inc.](https://www.apple.com/)
 
